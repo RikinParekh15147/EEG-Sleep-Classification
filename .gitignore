@@ -44,3 +44,8 @@ mid_viva_artifacts/build/*/*.ndjson
 mid_viva_artifacts/build/**/.chart-data-*/
 mid_viva_artifacts/build/.chart-data-*/
 .chart-data-*/
+research/runs/
+research/cache/
+research/*.zip
+research/remote_payload.py
+research/remote_sync.py

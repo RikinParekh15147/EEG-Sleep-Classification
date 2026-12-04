@@ -1,0 +1,866 @@
+{
+  "experiment": "Initial spectral and context ensemble",
+  "source_results_sha256": "97d38363b14a9b7c4936645df5a7200d8f473cee595c30ec94250e424278086c",
+  "protocol": {
+    "seed": 42,
+    "class_order": [
+      "Wake",
+      "N1",
+      "N2",
+      "N3",
+      "REM"
+    ],
+    "training_ids": [
+      "SN002",
+      "SN003",
+      "SN006",
+      "SN007",
+      "SN010",
+      "SN011",
+      "SN012",
+      "SN013",
+      "SN015",
+      "SN016",
+      "SN017",
+      "SN018",
+      "SN019",
+      "SN020",
+      "SN023",
+      "SN025"
+    ],
+    "selection_ids": [
+      "SN005",
+      "SN021"
+    ],
+    "calibration_ids": [
+      "SN008",
+      "SN024"
+    ],
+    "historical_test_ids": [
+      "SN001",
+      "SN004",
+      "SN009",
+      "SN022"
+    ],
+    "test_status": "Exploratory historical cohort, already examined in earlier project development",
+    "context": "Offline bidirectional features; reset at recording boundaries and gaps",
+    "folds": 4,
+    "selection_metric": "macro_f1",
+    "source_sha256": {
+      "train": "9bd336866cff7aeb227fd66fbdf36912ee7f82081485c063c0526336b149a235",
+      "val": "0c5f9f1e4a05cf38fc54780b3cde73f51ec9032f6a835f3df339ee492fb8efee",
+      "test": "0c35d5f5dc42e9cb2ca9c27229617ce276d9a630e97ce921bcde5f0687b780eb"
+    }
+  },
+  "selection": {
+    "names": [
+      "context_boosting",
+      "hierarchical_context",
+      "oof_stacking",
+      "retained_transformer",
+      "spectral_logistic",
+      "spectral_trees"
+    ],
+    "weights": [
+      0.045562500000000006,
+      0.21937500000000004,
+      0.0,
+      0.7350625000000001,
+      0.0,
+      0.0
+    ],
+    "selection_macro_f1": 0.6984208734865025,
+    "temperature": 0.6695249387429965
+  },
+  "scores": {
+    "retained_transformer": {
+      "historical_test": {
+        "epochs": 3109,
+        "recordings": 4,
+        "accuracy": 0.5545191379864909,
+        "macro_f1": 0.5741553020766512,
+        "kappa": 0.4253439523231788,
+        "negative_log_likelihood": 1.0375633347944087,
+        "brier_score": 0.5557293275809266,
+        "ece": 0.085465943956012,
+        "confusion_matrix": [
+          [
+            244,
+            63,
+            0,
+            0,
+            2
+          ],
+          [
+            96,
+            263,
+            15,
+            0,
+            23
+          ],
+          [
+            16,
+            506,
+            640,
+            60,
+            61
+          ],
+          [
+            0,
+            3,
+            219,
+            366,
+            2
+          ],
+          [
+            24,
+            205,
+            84,
+            6,
+            211
+          ]
+        ],
+        "per_class": {
+          "Wake": {
+            "precision": 0.6421052631578947,
+            "recall": 0.7896440129449838,
+            "f1-score": 0.7082728592162555,
+            "support": 309.0
+          },
+          "N1": {
+            "precision": 0.2528846153846154,
+            "recall": 0.6624685138539043,
+            "f1-score": 0.3660403618649965,
+            "support": 397.0
+          },
+          "N2": {
+            "precision": 0.6680584551148225,
+            "recall": 0.49883086515978176,
+            "f1-score": 0.571173583221776,
+            "support": 1283.0
+          },
+          "N3": {
+            "precision": 0.8472222222222222,
+            "recall": 0.6203389830508474,
+            "f1-score": 0.7162426614481409,
+            "support": 590.0
+          },
+          "REM": {
+            "precision": 0.705685618729097,
+            "recall": 0.39811320754716983,
+            "f1-score": 0.5090470446320868,
+            "support": 530.0
+          }
+        }
+      },
+      "per_recording": [
+        {
+          "recording": "SN001",
+          "epochs": 190,
+          "accuracy": 0.46842105263157896,
+          "macro_f1": 0.39034413313076355,
+          "kappa": 0.27824582518429375
+        },
+        {
+          "recording": "SN004",
+          "epochs": 1016,
+          "accuracy": 0.5679133858267716,
+          "macro_f1": 0.5951876634014501,
+          "kappa": 0.4301942473156055
+        },
+        {
+          "recording": "SN009",
+          "epochs": 901,
+          "accuracy": 0.6126526082130965,
+          "macro_f1": 0.6168525893752043,
+          "kappa": 0.4989411522876369
+        },
+        {
+          "recording": "SN022",
+          "epochs": 1002,
+          "accuracy": 0.5049900199600799,
+          "macro_f1": 0.5513971900556423,
+          "kappa": 0.3565588680432472
+        }
+      ]
+    },
+    "spectral_logistic": {
+      "historical_test": {
+        "epochs": 3109,
+        "recordings": 4,
+        "accuracy": 0.5017690575747829,
+        "macro_f1": 0.5068160688671489,
+        "kappa": 0.35581832567428284,
+        "negative_log_likelihood": 1.389790755073377,
+        "brier_score": 0.6782291014926326,
+        "ece": 0.1221448328133437,
+        "confusion_matrix": [
+          [
+            255,
+            40,
+            0,
+            1,
+            13
+          ],
+          [
+            153,
+            122,
+            16,
+            3,
+            103
+          ],
+          [
+            44,
+            52,
+            544,
+            88,
+            555
+          ],
+          [
+            3,
+            0,
+            229,
+            332,
+            26
+          ],
+          [
+            43,
+            55,
+            88,
+            37,
+            307
+          ]
+        ],
+        "per_class": {
+          "Wake": {
+            "precision": 0.5120481927710844,
+            "recall": 0.8252427184466019,
+            "f1-score": 0.6319702602230484,
+            "support": 309.0
+          },
+          "N1": {
+            "precision": 0.45353159851301117,
+            "recall": 0.30730478589420657,
+            "f1-score": 0.3663663663663664,
+            "support": 397.0
+          },
+          "N2": {
+            "precision": 0.6202964652223489,
+            "recall": 0.4240062353858145,
+            "f1-score": 0.5037037037037037,
+            "support": 1283.0
+          },
+          "N3": {
+            "precision": 0.720173535791757,
+            "recall": 0.5627118644067797,
+            "f1-score": 0.6317792578496669,
+            "support": 590.0
+          },
+          "REM": {
+            "precision": 0.3057768924302789,
+            "recall": 0.5792452830188679,
+            "f1-score": 0.4002607561929596,
+            "support": 530.0
+          }
+        }
+      },
+      "per_recording": [
+        {
+          "recording": "SN001",
+          "epochs": 190,
+          "accuracy": 0.6526315789473685,
+          "macro_f1": 0.6009296679565681,
+          "kappa": 0.5108441254485878
+        },
+        {
+          "recording": "SN004",
+          "epochs": 1016,
+          "accuracy": 0.5442913385826772,
+          "macro_f1": 0.525966928745965,
+          "kappa": 0.3407543917427529
+        },
+        {
+          "recording": "SN009",
+          "epochs": 901,
+          "accuracy": 0.6104328523862376,
+          "macro_f1": 0.6051845414512116,
+          "kappa": 0.4957483549091234
+        },
+        {
+          "recording": "SN022",
+          "epochs": 1002,
+          "accuracy": 0.3323353293413174,
+          "macro_f1": 0.35495443589617237,
+          "kappa": 0.23053488740481243
+        }
+      ]
+    },
+    "spectral_trees": {
+      "historical_test": {
+        "epochs": 3109,
+        "recordings": 4,
+        "accuracy": 0.5036989385654551,
+        "macro_f1": 0.4943117340239266,
+        "kappa": 0.37110667015207954,
+        "negative_log_likelihood": 1.2592685300774864,
+        "brier_score": 0.6482949605004719,
+        "ece": 0.12478098240077837,
+        "confusion_matrix": [
+          [
+            264,
+            36,
+            0,
+            0,
+            9
+          ],
+          [
+            178,
+            138,
+            13,
+            1,
+            67
+          ],
+          [
+            336,
+            58,
+            542,
+            82,
+            265
+          ],
+          [
+            36,
+            1,
+            153,
+            397,
+            3
+          ],
+          [
+            93,
+            98,
+            95,
+            19,
+            225
+          ]
+        ],
+        "per_class": {
+          "Wake": {
+            "precision": 0.29106945975744214,
+            "recall": 0.8543689320388349,
+            "f1-score": 0.4342105263157895,
+            "support": 309.0
+          },
+          "N1": {
+            "precision": 0.4169184290030212,
+            "recall": 0.34760705289672544,
+            "f1-score": 0.3791208791208791,
+            "support": 397.0
+          },
+          "N2": {
+            "precision": 0.6749688667496887,
+            "recall": 0.4224473889321902,
+            "f1-score": 0.5196548418024928,
+            "support": 1283.0
+          },
+          "N3": {
+            "precision": 0.7955911823647295,
+            "recall": 0.6728813559322034,
+            "f1-score": 0.72910927456382,
+            "support": 590.0
+          },
+          "REM": {
+            "precision": 0.3954305799648506,
+            "recall": 0.42452830188679247,
+            "f1-score": 0.4094631483166515,
+            "support": 530.0
+          }
+        }
+      },
+      "per_recording": [
+        {
+          "recording": "SN001",
+          "epochs": 190,
+          "accuracy": 0.531578947368421,
+          "macro_f1": 0.5032441855101297,
+          "kappa": 0.3758535415051858
+        },
+        {
+          "recording": "SN004",
+          "epochs": 1016,
+          "accuracy": 0.5541338582677166,
+          "macro_f1": 0.4952046565646723,
+          "kappa": 0.3494672746341312
+        },
+        {
+          "recording": "SN009",
+          "epochs": 901,
+          "accuracy": 0.655937846836848,
+          "macro_f1": 0.5762938030351809,
+          "kappa": 0.5449858189880573
+        },
+        {
+          "recording": "SN022",
+          "epochs": 1002,
+          "accuracy": 0.31037924151696605,
+          "macro_f1": 0.36000332376486666,
+          "kappa": 0.19194962975065788
+        }
+      ]
+    },
+    "context_boosting": {
+      "historical_test": {
+        "epochs": 3109,
+        "recordings": 4,
+        "accuracy": 0.5175297523319395,
+        "macro_f1": 0.5059472320772882,
+        "kappa": 0.3857307768704422,
+        "negative_log_likelihood": 1.38869350057978,
+        "brier_score": 0.6815288253397028,
+        "ece": 0.19491280598338012,
+        "confusion_matrix": [
+          [
+            269,
+            32,
+            1,
+            0,
+            7
+          ],
+          [
+            189,
+            140,
+            22,
+            0,
+            46
+          ],
+          [
+            344,
+            72,
+            578,
+            84,
+            205
+          ],
+          [
+            21,
+            1,
+            166,
+            401,
+            1
+          ],
+          [
+            113,
+            93,
+            94,
+            9,
+            221
+          ]
+        ],
+        "per_class": {
+          "Wake": {
+            "precision": 0.28739316239316237,
+            "recall": 0.8705501618122977,
+            "f1-score": 0.4321285140562249,
+            "support": 309.0
+          },
+          "N1": {
+            "precision": 0.41420118343195267,
+            "recall": 0.3526448362720403,
+            "f1-score": 0.38095238095238093,
+            "support": 397.0
+          },
+          "N2": {
+            "precision": 0.6713124274099884,
+            "recall": 0.4505066250974279,
+            "f1-score": 0.539179104477612,
+            "support": 1283.0
+          },
+          "N3": {
+            "precision": 0.8117408906882592,
+            "recall": 0.6796610169491526,
+            "f1-score": 0.7398523985239852,
+            "support": 590.0
+          },
+          "REM": {
+            "precision": 0.46041666666666664,
+            "recall": 0.4169811320754717,
+            "f1-score": 0.4376237623762376,
+            "support": 530.0
+          }
+        }
+      },
+      "per_recording": [
+        {
+          "recording": "SN001",
+          "epochs": 190,
+          "accuracy": 0.5789473684210527,
+          "macro_f1": 0.6076722306739285,
+          "kappa": 0.4494748279608838
+        },
+        {
+          "recording": "SN004",
+          "epochs": 1016,
+          "accuracy": 0.5905511811023622,
+          "macro_f1": 0.5230461046142505,
+          "kappa": 0.3929841946903926
+        },
+        {
+          "recording": "SN009",
+          "epochs": 901,
+          "accuracy": 0.681465038845727,
+          "macro_f1": 0.6245385746382478,
+          "kappa": 0.5772062490292096
+        },
+        {
+          "recording": "SN022",
+          "epochs": 1002,
+          "accuracy": 0.2844311377245509,
+          "macro_f1": 0.317498827579878,
+          "kappa": 0.16411787427922542
+        }
+      ]
+    },
+    "hierarchical_context": {
+      "historical_test": {
+        "epochs": 3109,
+        "recordings": 4,
+        "accuracy": 0.502733998070119,
+        "macro_f1": 0.48079716885736634,
+        "kappa": 0.3722174679899105,
+        "negative_log_likelihood": 1.734834230810147,
+        "brier_score": 0.7586539649280118,
+        "ece": 0.2640388809571773,
+        "confusion_matrix": [
+          [
+            292,
+            6,
+            2,
+            0,
+            9
+          ],
+          [
+            238,
+            67,
+            23,
+            0,
+            69
+          ],
+          [
+            371,
+            48,
+            526,
+            78,
+            260
+          ],
+          [
+            24,
+            1,
+            169,
+            394,
+            2
+          ],
+          [
+            143,
+            29,
+            62,
+            12,
+            284
+          ]
+        ],
+        "per_class": {
+          "Wake": {
+            "precision": 0.27340823970037453,
+            "recall": 0.9449838187702265,
+            "f1-score": 0.4241103848946986,
+            "support": 309.0
+          },
+          "N1": {
+            "precision": 0.44370860927152317,
+            "recall": 0.16876574307304787,
+            "f1-score": 0.24452554744525548,
+            "support": 397.0
+          },
+          "N2": {
+            "precision": 0.6726342710997443,
+            "recall": 0.4099766173031956,
+            "f1-score": 0.5094430992736078,
+            "support": 1283.0
+          },
+          "N3": {
+            "precision": 0.8140495867768595,
+            "recall": 0.6677966101694915,
+            "f1-score": 0.7337057728119181,
+            "support": 590.0
+          },
+          "REM": {
+            "precision": 0.4551282051282051,
+            "recall": 0.5358490566037736,
+            "f1-score": 0.49220103986135183,
+            "support": 530.0
+          }
+        }
+      },
+      "per_recording": [
+        {
+          "recording": "SN001",
+          "epochs": 190,
+          "accuracy": 0.5578947368421052,
+          "macro_f1": 0.5512054588925944,
+          "kappa": 0.42226244343891406
+        },
+        {
+          "recording": "SN004",
+          "epochs": 1016,
+          "accuracy": 0.5738188976377953,
+          "macro_f1": 0.513857083955408,
+          "kappa": 0.3804459266102591
+        },
+        {
+          "recording": "SN009",
+          "epochs": 901,
+          "accuracy": 0.6859045504994451,
+          "macro_f1": 0.613586405022057,
+          "kappa": 0.5828744646532065
+        },
+        {
+          "recording": "SN022",
+          "epochs": 1002,
+          "accuracy": 0.2554890219560878,
+          "macro_f1": 0.26954202608108085,
+          "kappa": 0.139755791605768
+        }
+      ]
+    },
+    "oof_stacking": {
+      "historical_test": {
+        "epochs": 3109,
+        "recordings": 4,
+        "accuracy": 0.5110968156963653,
+        "macro_f1": 0.5115878559460298,
+        "kappa": 0.39075729380972135,
+        "negative_log_likelihood": 1.3063144639726092,
+        "brier_score": 0.6465794598911829,
+        "ece": 0.12041790910897579,
+        "confusion_matrix": [
+          [
+            260,
+            38,
+            0,
+            0,
+            11
+          ],
+          [
+            164,
+            162,
+            15,
+            0,
+            56
+          ],
+          [
+            284,
+            97,
+            417,
+            133,
+            352
+          ],
+          [
+            13,
+            2,
+            109,
+            463,
+            3
+          ],
+          [
+            54,
+            122,
+            60,
+            7,
+            287
+          ]
+        ],
+        "per_class": {
+          "Wake": {
+            "precision": 0.33548387096774196,
+            "recall": 0.8414239482200647,
+            "f1-score": 0.4797047970479705,
+            "support": 309.0
+          },
+          "N1": {
+            "precision": 0.3847980997624703,
+            "recall": 0.4080604534005038,
+            "f1-score": 0.3960880195599022,
+            "support": 397.0
+          },
+          "N2": {
+            "precision": 0.6938435940099834,
+            "recall": 0.3250194855806703,
+            "f1-score": 0.4426751592356688,
+            "support": 1283.0
+          },
+          "N3": {
+            "precision": 0.7678275290215588,
+            "recall": 0.7847457627118644,
+            "f1-score": 0.7761944677284157,
+            "support": 590.0
+          },
+          "REM": {
+            "precision": 0.40479548660084624,
+            "recall": 0.5415094339622641,
+            "f1-score": 0.4632768361581921,
+            "support": 530.0
+          }
+        }
+      },
+      "per_recording": [
+        {
+          "recording": "SN001",
+          "epochs": 190,
+          "accuracy": 0.5263157894736842,
+          "macro_f1": 0.5932768164087936,
+          "kappa": 0.40834544322192234
+        },
+        {
+          "recording": "SN004",
+          "epochs": 1016,
+          "accuracy": 0.5226377952755905,
+          "macro_f1": 0.4943801280912826,
+          "kappa": 0.32355186065794317
+        },
+        {
+          "recording": "SN009",
+          "epochs": 901,
+          "accuracy": 0.7025527192008879,
+          "macro_f1": 0.6296125471728196,
+          "kappa": 0.5939380282448063
+        },
+        {
+          "recording": "SN022",
+          "epochs": 1002,
+          "accuracy": 0.32435129740518964,
+          "macro_f1": 0.37128232108883125,
+          "kappa": 0.2042992338045616
+        }
+      ]
+    },
+    "selected_ensemble": {
+      "historical_test": {
+        "epochs": 3109,
+        "recordings": 4,
+        "accuracy": 0.5899002894821486,
+        "macro_f1": 0.5973401705290536,
+        "kappa": 0.46824529768390133,
+        "negative_log_likelihood": 1.0299844338682917,
+        "brier_score": 0.5445698079990394,
+        "ece": 0.08765179821564113,
+        "confusion_matrix": [
+          [
+            272,
+            34,
+            1,
+            0,
+            2
+          ],
+          [
+            131,
+            223,
+            18,
+            0,
+            25
+          ],
+          [
+            40,
+            408,
+            702,
+            58,
+            75
+          ],
+          [
+            0,
+            1,
+            207,
+            380,
+            2
+          ],
+          [
+            29,
+            168,
+            71,
+            5,
+            257
+          ]
+        ],
+        "per_class": {
+          "Wake": {
+            "precision": 0.576271186440678,
+            "recall": 0.8802588996763754,
+            "f1-score": 0.6965428937259923,
+            "support": 309.0
+          },
+          "N1": {
+            "precision": 0.2673860911270983,
+            "recall": 0.5617128463476071,
+            "f1-score": 0.36230706742485785,
+            "support": 397.0
+          },
+          "N2": {
+            "precision": 0.7027027027027027,
+            "recall": 0.5471551052221356,
+            "f1-score": 0.6152497808939527,
+            "support": 1283.0
+          },
+          "N3": {
+            "precision": 0.8577878103837472,
+            "recall": 0.6440677966101694,
+            "f1-score": 0.7357212003872217,
+            "support": 590.0
+          },
+          "REM": {
+            "precision": 0.7119113573407202,
+            "recall": 0.4849056603773585,
+            "f1-score": 0.5768799102132436,
+            "support": 530.0
+          }
+        }
+      },
+      "per_recording": [
+        {
+          "recording": "SN001",
+          "epochs": 190,
+          "accuracy": 0.5578947368421052,
+          "macro_f1": 0.5207792090889847,
+          "kappa": 0.40002255554302457
+        },
+        {
+          "recording": "SN004",
+          "epochs": 1016,
+          "accuracy": 0.6289370078740157,
+          "macro_f1": 0.6270157009309887,
+          "kappa": 0.49508307364580195
+        },
+        {
+          "recording": "SN009",
+          "epochs": 901,
+          "accuracy": 0.6681465038845728,
+          "macro_f1": 0.6720570066585606,
+          "kappa": 0.5661341832453735
+        },
+        {
+          "recording": "SN022",
+          "epochs": 1002,
+          "accuracy": 0.48602794411177647,
+          "macro_f1": 0.5290896948438046,
+          "kappa": 0.34149105322127427
+        }
+      ]
+    },
+    "documented_label_baselines": {
+      "raw_accuracy": 0.5545191379864909,
+      "refined_accuracy": 0.5934384046317144,
+      "note": "Original refined labels have no recalibrated five-class probability output"
+    }
+  },
+  "training_seconds": {
+    "spectral_logistic": 0.1725814999999784,
+    "spectral_trees": 1.7653884999999718,
+    "context_boosting": 6.400175599999784,
+    "hierarchical_context": 11.204289499999959
+  },
+  "elapsed_seconds": 48.66164750000007
+}
