@@ -1,6 +1,6 @@
 # Sleep Studio: previous version and pretrained ensemble upgrade
 
-Date: 6 December 2026. Comparison baseline: commit `f17ceab` (`Add validated pretrained sleep-staging ensemble research pipeline`). This report covers the subsequent, uncommitted application integration. Local build, automated browser, Python, Node, and native desktop checks passed as recorded below. A fresh connected-runtime ensemble execution remains unverified because no active Colab session was available. Recorded research replay evidence is identified separately.
+Date: 6 December 2026. Comparison baseline: commit `f17ceab` (`Add validated pretrained sleep-staging ensemble research pipeline`). The application integration and interactive pipeline diagrams were committed as checkpoint `29ce12b`. Local build, automated browser, Python, Node, and native desktop checks passed as recorded below. A fresh connected-runtime ensemble execution remains unverified because no active Colab session was available. Recorded research replay evidence is identified separately.
 
 ## Purpose
 
@@ -179,5 +179,11 @@ The bridge check reported Python **3.14.4** in WSL. This demonstrates desktop br
 ### Interactive pipeline explanation
 
 Model details now opens with a six-step pipeline explorer. The current ensemble and previous SCFormer-U each have their own selectable sequence. The visuals show the three parallel frozen backbones, fitted heads and hierarchical experts, the actual six nonzero ensemble weights and calibration temperature, and one saved evaluated epoch's final probabilities. The previous-model view illustrates its encoder and N1/N2-only refinement route. Keyboard operation and a 390-pixel layout are covered by two additional browser tests: **9 browser tests now pass**, alongside the production build and 21 Node tests. These diagrams explain saved model behavior; clicking them does not execute inference.
+
+### White and light-blue appearance
+
+After checkpoint `29ce12b`, the requested visual direction changes the default to white surfaces, pale blue selections and action buttons, readable blue accents, and softly tinted input areas. The dark-mode option uses the same blue accent family. Existing settings migrate once to the new light appearance without changing runtime, checkpoint, or dataset paths; later explicit theme choices remain saved. Signal and prediction traces follow the active accent while sleep-stage colors retain their distinct meanings. The model, fitted weights, inputs, evaluation results, and inference behavior are unchanged by this appearance update.
+
+The appearance update passes the production build, **22 Node tests** (including settings migration and saved theme preferences), and **9 browser tests**. Browser verification covers the default light theme, optional dark theme, pipeline interactions, button text color, and narrow-screen layouts. This appearance change remains separate from the committed integration checkpoint.
 
 This upgrade promotes an existing research model into the application. External validity, clinical diagnosis, healthy-population norms, repeated-person independence, and general unannotated-EDF support remain outside the established evidence. Local application checks pass. A fresh application-to-Colab inference replay, including cancellation/recovery during actual ensemble inference, remains the outstanding connected-runtime verification step.

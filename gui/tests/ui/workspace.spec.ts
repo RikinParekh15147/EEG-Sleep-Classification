@@ -16,5 +16,5 @@ test('recording selection and workspace search work without pretending to run Co
  await page.goto('/');await page.getByRole('button',{name:'Data & Run',exact:true}).click();await page.getByRole('combobox',{name:'Analysis model',exact:true}).selectOption('scformer-v1');await expect(page.getByRole('button',{name:/SN009/})).toBeVisible();await page.getByRole('button',{name:/SN001/}).click();
  await page.getByRole('button',{name:'Run analysis',exact:true}).click();await expect(page.getByRole('status')).toContainText('desktop app');
  await page.getByRole('textbox',{name:'Search workspace'}).fill('model');await page.getByRole('button',{name:'Model details Screen'}).click();await expect(page.getByRole('heading',{name:'Meet the model'})).toBeVisible();
- await page.getByRole('button',{name:'Toggle color theme'}).click();await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+ await page.getByRole('button',{name:'Toggle color theme'}).click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
 });

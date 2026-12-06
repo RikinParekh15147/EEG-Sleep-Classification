@@ -6,6 +6,7 @@ test('pipeline explains both implementations and shows actual saved weights and 
  await expect(page.getByRole('heading',{name:'Follow the signal.'})).toBeVisible();
  await expect(page.getByRole('button',{name:'Current ensemble',exact:true})).toHaveAttribute('aria-pressed','true');
  await expect(page.getByRole('img',{name:/TinySleepNet, SeqSleepNet and SleepTransformer run in parallel/})).toBeVisible();
+ await page.locator('.model-pipeline').screenshot({path:'.runtime/screenshots/pipeline-sky-blue.png'});
  await page.getByRole('button',{name:'Pipeline step 5: Fuse and calibrate',exact:true}).click();
  await expect(page.locator('#pipeline-explanation').getByText('26.60%',{exact:true})).toBeVisible();
  await expect(page.locator('#pipeline-explanation').getByText('0.6403',{exact:true})).toBeVisible();

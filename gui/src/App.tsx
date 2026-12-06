@@ -26,7 +26,7 @@ export default function App(){
  const act:Act=async(fn,label='Working…')=>{setBusy(label);try{return await fn();}catch(e){notify(e instanceof Error?e.message:String(e));return null;}finally{setBusy('');}};
  useEffect(()=>{api.bootstrap().then(value=>{setData(value);setRun(value.current||value.baseline);setImports(value.imports);setLogs(value.logs.map(x=>x.message));setPrompt(value.prompt||null);}).catch(e=>setError(e.message));},[]);
  useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>setToast(''),7000);return()=>clearTimeout(timer);},[toast]);
- useEffect(()=>{document.documentElement.dataset.theme=data?.settings.theme||'dark';},[data?.settings.theme]);
+ useEffect(()=>{document.documentElement.dataset.theme=data?.settings.theme||'light';},[data?.settings.theme]);
  useEffect(()=>api.onEvent(event=>{
   if(event.event==='connection')setData(old=>old?{...old,connection:event.connection,settings:event.connection.session?{...old.settings,session:event.connection.session}:old.settings}:old);
   if(event.event==='log')setLogs(old=>[...old.slice(-199),event.message]);

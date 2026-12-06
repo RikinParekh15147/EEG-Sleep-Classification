@@ -11,3 +11,14 @@ test('run metadata round-trips atomically and invalid IDs cannot read other file
 test('PDF report escapes artifact names and run descriptions',()=>{const store=new Store(project,os.tmpdir());const value=store.run('baseline');value.manifest.name='<script>alert(1)</script>';const html=report(value);assert.ok(html.includes('&lt;script&gt;'));assert.ok(!html.includes('<script>'));assert.ok(html.includes('0.5934'));});
 
 test('offline ZIP export preserves the source artifact and run provenance',()=>{const {zipSync,unzipSync}=require('fflate');const store=new Store(project,os.tmpdir());const source=fs.readFileSync(store.artifactFile('baseline','overall_metrics.json'));const zipped=zipSync({'overall_metrics.json':new Uint8Array(source),'desktop_run.json':new Uint8Array(Buffer.from(JSON.stringify(store.manifest('baseline'))))});const value=unzipSync(zipped);assert.deepEqual(Buffer.from(value['overall_metrics.json']),source);assert.equal(JSON.parse(Buffer.from(value['desktop_run.json']).toString()).sourceRun,'HMC-N1N2-20261007');});
+
+test('white-blue appearance migrates old settings once and retains later theme choices',()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'sleep-theme-'));
+ try {
+  fs.writeFileSync(path.join(root,'settings.json'),JSON.stringify({theme:'dark',session:'keep-session',checkpointPath:'/content/drive/MyDrive/keep.keras'}));
+  const store=new Store(project,root);
+  assert.equal(store.settings().theme,'light');assert.equal(store.settings().session,'keep-session');assert.equal(store.settings().checkpointPath,'/content/drive/MyDrive/keep.keras');
+  store.saveSettings({theme:'dark'});assert.equal(store.settings().theme,'dark');assert.equal(store.settings().appearanceVersion,'sky-v1');
+  store.saveSettings({theme:'light'});assert.equal(store.settings().theme,'light');
+ } finally {fs.rmSync(root,{recursive:true,force:true});}
+});

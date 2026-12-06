@@ -50,7 +50,7 @@ const defaults = {
   processedPath: '/content/drive/MyDrive/Sleep_Health_Profiling/processed/HMC_preprocessed',
   rawPath: '/content/drive/MyDrive/Sleep_Health_Profiling/Data/HMC',
   driveOutputs: '/content/drive/MyDrive/Sleep_Health_Profiling/gui_runs',
-  persistDrive: true, theme: 'dark',
+  persistDrive: true, theme: 'light', appearanceVersion: 'sky-v1',
 };
 function validateSettings(input) {
   const output = {};
@@ -72,7 +72,10 @@ function validateSettings(input) {
 class Store {
   constructor(projectRoot, dataRoot) { this.projectRoot = projectRoot; this.dataRoot = dataRoot; this.baseline = path.join(projectRoot, 'refinement_artifacts', 'verified'); this.legacy = path.join(projectRoot, 'ppt_artifacts'); this.runsRoot = path.join(dataRoot, 'runs'); }
   init() { fs.mkdirSync(this.runsRoot, { recursive: true }); }
-  settings() { return { ...defaults, ...this.json(path.join(this.dataRoot, 'settings.json'), {}) }; }
+  settings() {
+    const saved=this.json(path.join(this.dataRoot,'settings.json'),{});
+    return {...defaults,...saved,appearanceVersion:defaults.appearanceVersion,theme:saved.appearanceVersion===defaults.appearanceVersion?(saved.theme||defaults.theme):defaults.theme};
+  }
   saveSettings(value) { const result = { ...this.settings(), ...validateSettings(value) }; atomicJson(path.join(this.dataRoot,'settings.json'),result); return result; }
   json(file, fallback = null) { try { return JSON.parse(fs.readFileSync(file,'utf8')); } catch (e) { if (e.code === 'ENOENT') return fallback; throw e; } }
   read(dir, name, fallback = null) { const file = confined(dir,name); if (!fs.existsSync(file)) return fallback; return name.endsWith('.csv') ? csv(fs.readFileSync(file,'utf8')) : this.json(file,fallback); }
