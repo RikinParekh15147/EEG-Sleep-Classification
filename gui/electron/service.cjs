@@ -12,12 +12,15 @@ function remotePath(value) {
 }
 function validateOptions(value={}) {
   const kind=value.kind||'inference';if(!['inference','training','preprocess'].includes(kind))throw new Error('Unknown job type');
+  const modelId=value.modelId|| (kind==='inference'?'ensemble-v1':'scformer-v1');
+  if(!['ensemble-v1','scformer-v1'].includes(modelId))throw new Error('Unknown analysis model');
+  if(kind!=='inference'&&modelId==='ensemble-v1')throw new Error('The fitted ensemble supports inference only');
   const batchSize=Number(value.batchSize ?? 128),epochs=Number(value.epochs ?? 10),learningRate=Number(value.learningRate ?? .0001);
   if(!Number.isInteger(batchSize)||batchSize<1||batchSize>512)throw new Error('Batch size must be an integer from 1 to 512');
   if(!Number.isInteger(epochs)||epochs<1||epochs>100)throw new Error('Epoch count must be an integer from 1 to 100');
   if(!Number.isFinite(learningRate)||learningRate<.000001||learningRate>.01)throw new Error('Learning rate must be from 0.000001 to 0.01');
   for(const key of ['refinement','assumeContiguous','preprocessedAcknowledged'])if(value[key]!==undefined&&typeof value[key]!=='boolean')throw new Error(`Invalid ${key}`);
-  return {kind,batchSize,epochs,learningRate,refinement:value.refinement??true,assumeContiguous:value.assumeContiguous??false,preprocessedAcknowledged:value.preprocessedAcknowledged??false};
+  return {kind,modelId,batchSize,epochs,learningRate,refinement:modelId==='ensemble-v1'?false:value.refinement??true,assumeContiguous:value.assumeContiguous??false,preprocessedAcknowledged:value.preprocessedAcknowledged??false};
 }
 class Service extends EventEmitter {
   constructor(store,bridge) { super();this.store=store;this.bridge=bridge;this.connection={state:'offline',message:'Saved results are available offline.'};this.queue=[];this.processing=false;this.logs=[];this.imports=new Map();this.prompt=null;this.authUrls=[];this.connectionBusy=false;this.closed=false;this.timers=new Set();
@@ -60,15 +63,15 @@ class Service extends EventEmitter {
     finally{this.connectionBusy=false;}
   }
   async probe(settings=this.store.settings()) {
-    const result=await this.remote(`import json, os, platform, shutil, subprocess\nfrom pathlib import Path\nimport importlib.metadata as md\ns=${py(settings)}\npackages={}\nfor package in ['numpy','tensorflow','keras','mne','matplotlib','scipy','scikit-learn']:\n try: packages[package]=md.version(package)\n except md.PackageNotFoundError: packages[package]=None\ngpu=''\nif shutil.which('nvidia-smi'):\n r=subprocess.run(['nvidia-smi','--query-gpu=name,memory.total','--format=csv,noheader'],capture_output=True,text=True,timeout=20);gpu=r.stdout.strip()\nchecks={'drive':Path('/content/drive/MyDrive').is_dir(),'checkpoint':Path(s['checkpointPath']).is_file(),'processed':Path(s['processedPath']).is_dir(),'raw':Path(s['rawPath']).is_dir()}\nprint('SLEEP_JSON:'+json.dumps({'checks':checks,'packages':packages,'gpu':gpu or 'CPU runtime','python':platform.python_version(),'session':s['session']}))`,180,settings);
+    const result=await this.remote(`import json, os, platform, shutil, subprocess\nfrom pathlib import Path\nimport importlib.metadata as md\ns=${py(settings)}\npackages={}\nfor package in ${py(settings.modelId==='ensemble-v1'?['torch']:['numpy','tensorflow','keras','mne','matplotlib','scipy','scikit-learn'])}:\n try: packages[package]=md.version(package)\n except md.PackageNotFoundError: packages[package]=None\ngpu=''\nif shutil.which('nvidia-smi'):\n r=subprocess.run(['nvidia-smi','--query-gpu=name,memory.total','--format=csv,noheader'],capture_output=True,text=True,timeout=20);gpu=r.stdout.strip()\nchecks={'drive':Path('/content/drive/MyDrive').is_dir(),'checkpoint':Path(s['checkpointPath']).is_file(),'processed':Path(s['processedPath']).is_dir(),'raw':Path(s['rawPath']).is_dir(),'ensemble':Path(s.get('ensemblePath','/missing')) .joinpath('selection.json').is_file()}\nprint('SLEEP_JSON:'+json.dumps({'checks':checks,'packages':packages,'gpu':gpu or 'CPU runtime','python':platform.python_version(),'session':s['session']}))`,180,settings);
     const missing=Object.entries(result.packages).filter(([,version])=>!version).map(([name])=>name);
-    const ready=result.checks.drive&&result.checks.checkpoint&&result.checks.processed&&missing.length===0;
+    const ready=result.checks.drive&&(settings.modelId==='ensemble-v1'?result.checks.ensemble:result.checks.checkpoint&&result.checks.processed)&&missing.length===0;
     return this.state({...result,state:ready?'ready':'needs-setup',message:ready?'Connected. Runtime, Drive, checkpoint and packages are ready.':missing.length?'Install missing runtime packages: '+missing.join(', '):'Check the Drive, model and dataset paths below.'});
   }
   async installMissingPackages(settings=this.store.settings()) {
     const missing=Object.entries(this.connection.packages||{}).filter(([,version])=>!version).map(([name])=>name);
     this.state({state:'checking',message:'Installing missing runtime packages'+(missing.length?': '+missing.join(', '):'')+'…'});
-    const result=await this.remote(`import json, sys, subprocess\nimport importlib.metadata as md\nrequired=${py(RUNTIME_PACKAGES)}\nmissing=[]\nfor p,v in required.items():\n try:md.version(p)\n except md.PackageNotFoundError:missing.append(p+'=='+v)\nif missing:subprocess.run([sys.executable,'-m','pip','install',*missing],check=True)\nprint('SLEEP_JSON:'+json.dumps({'installed':missing}))`,900,settings);
+    const result=await this.remote(`import json, sys, subprocess\nimport importlib.metadata as md\nrequired=${py(settings.modelId==='ensemble-v1'?{torch:'2.14.1'}:RUNTIME_PACKAGES)}\nmissing=[]\nfor p,v in required.items():\n try:md.version(p)\n except md.PackageNotFoundError:missing.append(p+'=='+v)\nif missing:subprocess.run([sys.executable,'-m','pip','install',*missing],check=True)\nprint('SLEEP_JSON:'+json.dumps({'installed':missing}))`,900,settings);
     this.log(result.installed.length?'Installed '+result.installed.join(', '):'Runtime packages are already installed.');
     return result;
   }
@@ -99,10 +102,10 @@ class Service extends EventEmitter {
     if(valid.kind!=='training') {
       if(source==='project') {
         const ids=options.recordings;
-        const all=Object.values(dataset.split_subject_ids||{}).flat();
+        const all=[...Object.values(dataset.split_subject_ids||{}).flat(),...(this.store.bootstrap().research?.cohort?.locked_test||[])];
         if(!Array.isArray(ids)||!ids.length||ids.length>100||ids.some(id=>!all.includes(id)))throw new Error('Choose recordings from the project list');
         inputs=[...new Set(ids)].map(id=>({id,source:'project',path:settings.processedPath+'/'+id+'.npz'}));
-        if(valid.kind==='preprocess')inputs=inputs.map(x=>({...x,path:settings.rawPath+'/'+x.id+'.edf',scoringPath:settings.rawPath+'/'+x.id+'_sleepscoring.edf'}));
+        if(valid.kind==='preprocess'||valid.modelId==='ensemble-v1')inputs=inputs.map(x=>({...x,path:settings.rawPath+'/'+x.id+'.edf',scoringPath:settings.rawPath+'/'+x.id+'_sleepscoring.edf'}));
       } else if(source==='local') {
         const ids=options.importIds;
         if(!Array.isArray(ids)||!ids.length||ids.length>100||ids.some(id=>!this.imports.has(id)))throw new Error('Import files first');
@@ -118,6 +121,10 @@ class Service extends EventEmitter {
         if(inputs.some(x=>!['.edf','.npz'].includes(path.posix.extname(x.path).toLowerCase())))throw new Error('Choose EDF or NPZ recordings, rather than checkpoints');
       } else throw new Error('Invalid data source');
     }
+    if(valid.modelId==='ensemble-v1') {
+      settings.ensemblePath=remotePath(settings.ensemblePath);
+      if(inputs.some(item=>path.extname(item.localPath||item.path).toLowerCase()!=='.edf'||(!item.scoringPath&&!item.scoringLocal)))throw new Error('The ensemble requires EDF signals with matching _sleepscoring.edf annotations. Choose the previous model for normalized NPZ input.');
+    }
     const split=valid.kind==='training'?(options.split||dataset.split_subject_ids):null;
     if(split) {
       const values=['train','val','test'].map(key=>split[key]);const all=Object.values(dataset.split_subject_ids).flat();
@@ -128,12 +135,12 @@ class Service extends EventEmitter {
     const id='run-'+new Date().toISOString().replace(/[-:.TZ]/g,'')+'-'+crypto.randomBytes(3).toString('hex');
     const trained=this.store.runs().find(run=>run.kind==='training'&&run.status==='completed'&&run.result?.checkpoint===settings.checkpointPath);
     const selectedTransition=trained?this.store.read(this.store.directory(trained.id),'transition_config.json',null):{...transition,matrix};
-    if(!selectedTransition||!selectedTransition.matrix)throw new Error('The selected checkpoint has no verified training transition priors');
+    if(valid.modelId==='scformer-v1'&&(!selectedTransition||!selectedTransition.matrix))throw new Error('The selected checkpoint has no verified training transition priors');
     const refinement=this.store.read(this.store.baseline,'refinement_model.json',null);
     const reference=this.store.read(this.store.baseline,'reference_stats.json',[]);
     settings.projectHashes=Object.fromEntries(this.store.read(this.store.baseline,'data_manifest.json',[]).map(r=>[r.subject_id,r.sha256]));
-    const config={id,kind:valid.kind,settings,inputs,transition:selectedTransition,split,refinement,reference};
-    const manifest={id,name:options.name?.slice(0,100)|| (valid.kind==='training'?'Fast SCFormer-U training':valid.kind==='preprocess'?'EDF preprocessing':'Sleep analysis · '+inputs.map(i=>i.id).join(', ')),kind:valid.kind,status:'queued',createdAt:new Date().toISOString(),settings,recordings:inputs.map(i=>i.id),step:'Queued',progress:0};
+    const config={id,kind:valid.kind,settings,inputs,transition:valid.modelId==='ensemble-v1'?null:selectedTransition,split,refinement:valid.modelId==='ensemble-v1'?null:refinement,reference:valid.modelId==='ensemble-v1'?[]:reference,ensembleHashes:this.store.read(path.join(this.store.projectRoot,'gui/data/ensemble'),'bundle-manifest.json',null)};
+    const manifest={id,name:options.name?.slice(0,100)|| (valid.kind==='training'?'Fast SCFormer-U training':valid.kind==='preprocess'?'EDF preprocessing':(valid.modelId==='ensemble-v1'?'Ensemble analysis · ':'Previous model · ')+inputs.map(i=>i.id).join(', ')),kind:valid.kind,modelId:valid.modelId,status:'queued',createdAt:new Date().toISOString(),settings,recordings:inputs.map(i=>i.id),step:'Queued',progress:0};
     this.store.saveRun(manifest);atomicJson(path.join(this.store.runsRoot,id,'config.json'),config);this.queue.push(id);this.emit('event',{event:'run',run:manifest});this.processQueue();return manifest;
   }
   async processQueue() {
@@ -148,9 +155,17 @@ class Service extends EventEmitter {
     this.update(id,{status:'preparing',step:'Preparing isolated worker',progress:1});
     const remoteRoot='/content/eeg_sleep_studio/'+id;
     await this.remote(`import json\nfrom pathlib import Path\np=Path(${JSON.stringify(remoteRoot)});p.mkdir(parents=True,exist_ok=True)\nprint('SLEEP_JSON:'+json.dumps({'ok':True}))`,180,settings);
-    for(const filename of ['core.py','refinement.py','worker.py']) {
+    for(const filename of ['core.py','refinement.py','worker.py',...(settings.modelId==='ensemble-v1'?['ensemble.py']:[])]) {
       const local=await this.bridge.linuxPath(path.join(this.bridge.guiRoot,'pipeline',filename),settings.distro);
       await this.command('upload',{local,remote:remoteRoot+'/'+filename},960000,settings);
+    }
+    if(settings.modelId==='ensemble-v1') {
+      const {zipSync}=require('fflate');
+      const researchRoot=path.join(this.store.projectRoot,'research');
+      const entries=Object.fromEntries(fs.readdirSync(researchRoot).filter(name=>name.endsWith('.py')).map(name=>['research/'+name,new Uint8Array(fs.readFileSync(path.join(researchRoot,name)))]));
+      const archive=path.join(folder,'research-source.zip');fs.writeFileSync(archive,zipSync(entries));
+      await this.command('upload',{local:await this.bridge.linuxPath(archive,settings.distro),remote:remoteRoot+'/research-source.zip'},960000,settings);
+      await this.remote(`import json, zipfile\nfrom pathlib import Path\np=Path(${JSON.stringify(remoteRoot)})\nwith zipfile.ZipFile(p/'research-source.zip') as z:z.extractall(p)\nprint('SLEEP_JSON:'+json.dumps({'ok':True}))`,180,settings);
     }
     for(const item of config.inputs) {
       if(item.source==='local') {

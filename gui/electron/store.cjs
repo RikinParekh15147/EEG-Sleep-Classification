@@ -45,6 +45,8 @@ const defaults = {
   distro: 'Ubuntu', cliPath: '', session: 'eeg-sleep-studio', accelerator: 'T4',
   basePath: '/content/drive/MyDrive/Sleep_Health_Profiling',
   checkpointPath: '/content/drive/MyDrive/Sleep_Health_Profiling/models/HMC_CHECKPOINTS/best_objective1_model.keras',
+  modelId: 'ensemble-v1',
+  ensemblePath: '/content/drive/MyDrive/Sleep_Health_Profiling/Features/pretrained_ensemble/20261204T094713Z',
   processedPath: '/content/drive/MyDrive/Sleep_Health_Profiling/processed/HMC_preprocessed',
   rawPath: '/content/drive/MyDrive/Sleep_Health_Profiling/Data/HMC',
   driveOutputs: '/content/drive/MyDrive/Sleep_Health_Profiling/gui_runs',
@@ -59,9 +61,10 @@ function validateSettings(input) {
     output[key] = value;
   }
   if (output.theme && !['dark','light'].includes(output.theme)) throw new Error('Invalid theme');
+  if (output.modelId && !['ensemble-v1','scformer-v1'].includes(output.modelId)) throw new Error('Invalid model');
   if (output.accelerator && !['CPU','T4','L4','A100','H100','G4'].includes(output.accelerator)) throw new Error('Invalid accelerator');
   if (output.session && !/^[A-Za-z0-9_-]{1,60}$/.test(output.session)) throw new Error('Use letters, digits, underscores or hyphens for session names');
-  for (const key of ['basePath','checkpointPath','processedPath','rawPath','driveOutputs']) {
+  for (const key of ['basePath','checkpointPath','ensemblePath','processedPath','rawPath','driveOutputs']) {
     if (output[key] && (!output[key].startsWith('/content/') || output[key].split('/').includes('..'))) throw new Error(`${key} must be an absolute /content/ path`);
   }
   return output;
@@ -73,16 +76,18 @@ class Store {
   saveSettings(value) { const result = { ...this.settings(), ...validateSettings(value) }; atomicJson(path.join(this.dataRoot,'settings.json'),result); return result; }
   json(file, fallback = null) { try { return JSON.parse(fs.readFileSync(file,'utf8')); } catch (e) { if (e.code === 'ENOENT') return fallback; throw e; } }
   read(dir, name, fallback = null) { const file = confined(dir,name); if (!fs.existsSync(file)) return fallback; return name.endsWith('.csv') ? csv(fs.readFileSync(file,'utf8')) : this.json(file,fallback); }
-  directory(id) { return id === 'baseline' ? this.baseline : path.join(this.runsRoot, safeId(id), 'artifacts'); }
-  manifest(id) { return id === 'baseline' ? { id:'baseline', name:'Verified N1/N2 biomarker refinement', kind:'baseline',status:'completed',createdAt:'2026-10-07T07:22:00Z',sourceRun:'HMC-N1N2-20261007',recordings:['SN009','SN001','SN004','SN022'],step:'Verified results',progress:100 } : this.json(path.join(this.runsRoot, safeId(id),'run.json')); }
+  directory(id) { return id === 'baseline' ? this.baseline : ['ensemble','ensemble-historical'].includes(id) ? path.join(this.projectRoot,'gui/data',id) : path.join(this.runsRoot, safeId(id), 'artifacts'); }
+  manifest(id) { return ['ensemble','ensemble-historical'].includes(id) ? this.read(this.directory(id),'run-data.json')?.manifest : id === 'baseline' ? { id:'baseline', name:'Previous version · verified N1/N2 refinement', kind:'baseline',status:'completed',createdAt:'2026-10-07T07:22:00Z',sourceRun:'HMC-N1N2-20261007',recordings:['SN009','SN001','SN004','SN022'],step:'Verified results',progress:100,modelId:'scformer-v1' } : this.json(path.join(this.runsRoot, safeId(id),'run.json')); }
   runs() {
     const entries = fs.existsSync(this.runsRoot) ? fs.readdirSync(this.runsRoot).filter(x => /^[A-Za-z0-9_-]+$/.test(x)).map(id => this.manifest(id)).filter(Boolean) : [];
-    return [...entries.sort((a,b) => b.createdAt.localeCompare(a.createdAt)), ...(fs.existsSync(this.baseline) ? [this.manifest('baseline')] : [])];
+    return [...entries.sort((a,b) => b.createdAt.localeCompare(a.createdAt)), ...['ensemble','ensemble-historical'].map(id=>this.manifest(id)).filter(Boolean), ...(fs.existsSync(this.baseline) ? [this.manifest('baseline')] : [])];
   }
   saveRun(manifest) { safeId(manifest.id); atomicJson(path.join(this.runsRoot,manifest.id,'run.json'),manifest); return manifest; }
   run(id) {
     const manifest = this.manifest(id); if (!manifest) throw new Error('Run not found');
     const dir = this.directory(id);
+    const ensemble=this.read(dir,'run-data.json');
+    if(ensemble)return {...ensemble,manifest,artifacts:this.artifacts(id)};
     const result = this.read(dir, 'final_results.json', {});
     const metrics = this.read(dir,'overall_metrics.json',{});
     return { manifest, result, metrics, predictions: this.read(dir,'test_epoch_predictions.csv',[]),
@@ -95,6 +100,7 @@ class Store {
   }
   bootstrap() {
     return { settings:this.settings(), runs:this.runs(), baseline:fs.existsSync(this.baseline) ? this.run('baseline') : null,
+      current:this.manifest('ensemble')?this.run('ensemble'):null,research:this.read(path.join(this.projectRoot,'gui/data/ensemble'),'research-summary.json',null),
       model:this.read(this.baseline,'hyperparameters.json',{}),layers:this.read(this.baseline,'model_layers.csv',[]),
       dataset:this.read(this.baseline,'split_summary.json',{}),recordings:this.read(this.baseline,'split_subjects.csv',[]),
       distributions:this.read(this.baseline,'stage_distribution.csv',[]),preprocessing:this.read(this.baseline,'preprocessing_config.json',{}),

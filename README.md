@@ -1,5 +1,7 @@
 # EEG Sleep Classification and Reference-Based Sleep-Health Profiling
 
+**Sleep Studio update:** the desktop app now defaults to the fitted pretrained ensemble and shows the previous SCFormer-U implementation alongside it. The matched reserved EDF evaluation improves accuracy from **67.86% to 82.04%** across 17,937 epochs. [Upgrade, comparison and verification report](docs/FRONTEND_MODEL_UPGRADE.md) · [Current app workflow](gui/README.md). The archived NPZ experiment documented below remains a separate protocol. A fresh application-to-Colab GPU replay is pending an active runtime.
+
 Automated EEG sleep staging using a retained Fast SCFormer-U classifier, targeted N1/N2 spectral refinement, and recording-level reference profiles. The Windows Sleep Studio application displays hypnograms, evaluation results, uncertainty, descriptive profiles, and exported reports.
 
 **Main implementation:** [Biomarker_N1_N2_Refinement.ipynb](Biomarker_N1_N2_Refinement.ipynb). **Verified experiment:** HMC-N1N2-20261007.

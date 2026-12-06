@@ -132,6 +132,9 @@ def load_input(item,settings,output):
     return x,y,times,preview,metadata,timing_known
 
 def inference(config,out,progress):
+    if config['settings'].get('modelId') == 'ensemble-v1':
+        from ensemble import inference as ensemble_inference
+        return ensemble_inference(config,out,progress,check_cancel)
     import numpy as np
     import tensorflow as tf
     import importlib.metadata as md

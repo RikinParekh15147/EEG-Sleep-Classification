@@ -19,7 +19,7 @@ N1 remains difficult: its reserved-cohort F1 is **47.04%**. External-dataset val
 
 The fitted bundle reproduced **all 901 SN009 predictions**, with maximum absolute probability error `1.11e-16`, without retraining. Colab ran 20 research tests with 19 passing and one local-artifact-dependent check skipped; the local suite covered that check. The existing 14 Linux Python tests also passed.
 
-See [the generated experiment report](reports/pretrained-v1.json). The downloaded fitted models, probability exports, audit records, and test log are under the ignored local directory `runs/pretrained-v1`. Durable copies are in `Sleep_Health_Profiling/Features/pretrained_ensemble/20261204T094713Z` on the authorized Drive. Sleep Studio continues to use its existing verified model.
+See [the generated experiment report](reports/pretrained-v1.json). The downloaded fitted models, probability exports, audit records, and test log are under the ignored local directory `runs/pretrained-v1`. Durable copies are in `Sleep_Health_Profiling/Features/pretrained_ensemble/20261204T094713Z` on the authorized Drive. Sleep Studio now defaults to this fitted ensemble and preserves the previous implementation for comparison; see the [application upgrade report](../docs/FRONTEND_MODEL_UPGRADE.md). Local interface and export verification is separate from a fresh connected-runtime GPU replay, which remains pending.
 
 ## Implemented experiments
 
@@ -68,7 +68,7 @@ The runner fits models using the original 16 training recording IDs, selects mod
 
 ## Limits and unfinished work
 
-Recording grouping does not establish independence between people; repeated-person metadata is not supplied. Validation and calibration each contain only two recordings. The raw-EDF experiment changes both inputs and models, so an archived-NPZ score alone is not a matched baseline; the completed experiment therefore also evaluated a matched baseline. EOG/EMG fusion, full-backbone fine-tuning, additional training recordings, external-dataset evaluation, and promotion into Sleep Studio remain separate work. No clinical interpretation follows from these research outputs.
+Recording grouping does not establish independence between people; repeated-person metadata is not supplied. Validation and calibration each contain only two recordings. The raw-EDF experiment changes both inputs and models, so an archived-NPZ score alone is not a matched baseline; the completed experiment therefore also evaluated a matched baseline. EOG/EMG fusion, full-backbone fine-tuning, additional training recordings, external-dataset evaluation, and fresh GPU replay through Sleep Studio remain separate work. No clinical interpretation follows from these research outputs.
 
 Stop the research runtime after results have been saved; do not leave an idle GPU allocated.
 

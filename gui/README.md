@@ -1,6 +1,25 @@
 # Sleep Studio
 
-Windows Electron workspace for the current N1/N2 spectral refinement and descriptive sleep-health reference pipeline.
+Windows Electron workspace using the **pretrained ensemble by default**, with the previous Fast SCFormer-U + N1/N2 implementation available for comparison.
+
+The Overview and Model details screens compare the models on the same 20-recording, 17,937-epoch EDF cohort: **67.86% → 82.04% accuracy**, **64.69% → 77.88% macro F1**. The archived 3,109-epoch NPZ experiment remains separate. Dataset details, Run history, and Results preserve each cohort's identity.
+
+See [the complete upgrade and validation report](../docs/FRONTEND_MODEL_UPGRADE.md) for previous/new behavior, architecture, implementation, impacts, results, and verification limits.
+
+## Current ensemble workflow
+
+- Data & Run selects the ensemble initially. HMC examples use original EDF/scoring pairs from Drive, falling back to the publisher-checksum-verified public HMC source when absent. Windows and Drive imports require signal EDF plus matching `_sleepscoring.edf`; normalized legacy NPZ is rejected.
+- Connection & settings prepares the selected runtime model. The default fitted-bundle path is `/content/drive/MyDrive/Sleep_Health_Profiling/Features/pretrained_ensemble/20261204T094713Z`. It must contain the reviewed fitted artifact files with the hashes in `data/ensemble/bundle-manifest.json`.
+- Workers reuse `research.predict.predict_bundle`, author-matched PhysioEx preprocessing, two EEG derivations in microvolts, gap-aware context, frozen selection weights, and temperature. They do not retrain. Recorded NumPy/SciPy/pandas/scikit-learn/PhysioEx versions are installed into an isolated Colab target; PyTorch must match the recorded environment.
+- Results show final calibrated probabilities. Ensemble uncertainty is **1 − maximum probability**, distinct from the previous evidential measure. Architecture measurements use ensemble stages; reference deviation profiles are unavailable until compatible training-only intervals are established.
+- Select the previous model for the original NPZ workflow. Select **Previous SCFormer-U pipeline** in Runtime model settings and reconnect to prepare its dependencies. Existing saved runs and reference profiles remain readable.
+- PDF, JSON, CSV, and ZIP exports retain model/cohort provenance. Saved ensemble evaluations work offline and carry no fitted estimators or raw EEG recordings.
+
+Rebuild the portable evidence from the ignored fitted research run using `npm run prepare:ensemble`. The exporter checks every epoch's alignment and validates probabilities and aggregate metrics against the committed research report.
+
+Local build, Node/Python/browser checks, native Electron navigation and exports have passed. A new connected-runtime GPU replay remains unverified: the runtime availability check found no active Colab sessions. Existing research replay evidence is labeled separately in the app and upgrade report.
+
+## Launch
 
 ```powershell
 cd "C:\Users\Rikin Parekh\AntiGravity\EEG-Sleep-Classification\gui"
@@ -10,9 +29,9 @@ npm start
 
 `start.bat` also launches the app. Windows runs Electron; Ubuntu WSL runs the existing Colab CLI, normally `~/.venvs/colab-cli/bin/colab`. Use Connection & settings to discover or connect a runtime, mount Drive and verify the checkpoint/dataset paths. Package checks now include SciPy and scikit-learn.
 
-Offline Overview and Results display the independently reproduced `HMC-N1N2-20261007` run: 3,109 stored test epochs, 55.45% raw accuracy, 59.34% refined accuracy. Choose SN001, SN004, SN009 or SN022 in Results. The Sleep profile tab shows four domains, the overall deviation level, architecture, all nine spectral features, z-scores and reference P10/P90 values.
+Offline Overview and Results default to the saved ensemble's reserved cohort. **Open SN009 results** opens the separate 3,773-epoch historical EDF cohort (SN009: 901 epochs). **Open previous version** opens the independently reproduced `HMC-N1N2-20261007` NPZ run: 3,109 stored test epochs, 55.45% raw accuracy and 59.34% refined accuracy. Its four-domain Sleep profile and reference comparisons remain available.
 
-## Running an analysis
+## Previous model: running an analysis
 
 1. In Connection & settings, connect your existing Colab runtime and mounted project Drive. Connecting automatically installs missing runtime packages (including MNE), retains existing versions, and checks the checkpoint/dataset paths. Wait for “Your runtime is ready” before running. “Install missing packages” retries package setup if needed.
 2. Data & Run accepts project NPZ examples, Drive files or Windows EDF/NPZ imports.

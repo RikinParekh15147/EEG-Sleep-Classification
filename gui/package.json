@@ -5,6 +5,7 @@
   "description": "Windows desktop workspace for the Fast SCFormer-U EEG sleep staging pipeline",
   "main": "electron/main.cjs",
   "scripts": {
+    "prepare:ensemble": "node scripts/prepare-ensemble.cjs",
     "start": "node scripts/start.cjs",
     "dev": "node scripts/dev.cjs",
     "preview": "node scripts/preview.cjs",

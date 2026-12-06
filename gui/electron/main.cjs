@@ -32,7 +32,7 @@ async function exportRun(id,format,artifact) {
       entries['desktop_run.json']=new Uint8Array(Buffer.from(JSON.stringify(run.manifest,null,2)));
       fs.writeFileSync(selected.filePath,zipSync(entries,{level:6}));
     }
-  } else fs.copyFileSync(store.artifactFile(id,artifact||'test_epoch_predictions.csv'),selected.filePath);
+  } else fs.copyFileSync(store.artifactFile(id,artifact||(run.result.model_id==='ensemble-v1'?'ensemble_predictions.csv':'test_epoch_predictions.csv')),selected.filePath);
   return selected.filePath;
 }
 async function exportPdf(id) {

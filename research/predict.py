@@ -15,7 +15,7 @@ from research.raw_data import load_recording
 from research.temporal import create_tcn, predict_tcn
 
 
-def predict_bundle(bundle, frame, raw, spectrogram, device):
+def predict_bundle(bundle, frame, raw, spectrogram, device, check_cancel=None):
     import torch
 
     bundle = Path(bundle)
@@ -31,10 +31,14 @@ def predict_bundle(bundle, frame, raw, spectrogram, device):
     outputs = {}
     representations = {}
     for name in MODELS:
+        if check_cancel:
+            check_cancel()
         model, metadata = load_model(name, device)
         if metadata['weights_sha256'] != provenance[name]['weights_sha256']:
             raise ValueError('Pretrained weight hash differs from the saved experiment')
         outputs[name], representations[name], _ = predict_recording(model, metadata, frame, raw, spectrogram, device)
+        if check_cancel:
+            check_cancel()
         del model
     for name in MODELS:
         if 'head_' + name in active:
