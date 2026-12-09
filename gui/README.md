@@ -21,13 +21,53 @@ Local build, Node/Python/browser checks, native Electron navigation and exports 
 
 ## Launch
 
+On another Windows PC, download or clone the **complete repository**, extract it
+to a writable folder, and open `gui`:
+
+1. Double-click **`setup.bat`** once. It checks for Node.js 22.12.0 or newer,
+   installs Node.js LTS through Windows Package Manager if needed, installs the
+   locked npm dependencies (including Electron), and builds the app. It also
+   installs Ubuntu WSL, Python, and the Colab CLI with its dependencies for live
+   analysis. Allow Windows administrator prompts and enter your Ubuntu password
+   if requested. If WSL asks for a restart, restart Windows, finish Ubuntu's
+   first-run setup if prompted, and rerun `setup.bat`. Internet access is required.
+   If Windows Package Manager is unavailable, setup downloads the official
+   Node.js LTS MSI, verifies its checksum and publisher signature, and installs
+   Node.js and npm automatically.
+2. Double-click **`startup.bat`** for everyday use. It opens the prepared Electron
+   app immediately, without installing packages or rebuilding. **`start.bat`** is
+   a shortcut to the same launcher.
+3. After pulling or downloading an update, run **`setup.bat`** again before
+   launching. Do the same on each new PC; do not transfer `node_modules` or `dist`
+   from another computer or WSL installation.
+
+Keep `gui` inside the complete project: the app also reads the adjacent
+`refinement_artifacts` and `ppt_artifacts` folders. Offline saved results need no
+WSL or Google account to view. Setup prepares the local dependencies for live
+analysis too, using `Ubuntu` and `~/.venvs/colab-cli/bin/colab`. The CLI is pinned
+to the working bridge's `google-colab-cli==0.7.4`; its Python requirement is
+documented on [PyPI](https://pypi.org/project/google-colab-cli/0.7.4/). Older
+Ubuntu versions receive a managed Python 3.12 interpreter automatically.
+Your own Google authorization, Colab runtime access, and the fitted model/data
+in Drive are still required. Connect and mount Drive in Connection & settings;
+the app installs the selected model's remote Python packages when connecting.
+No local CUDA toolkit, TensorFlow, or PyTorch installation is needed.
+
+A different Google account can be used on each PC. Share both the dataset and
+the fitted model bundle/checkpoint with that account. For folders under
+**Shared with me**, add shortcuts in **My Drive**, then update the `/content/drive/MyDrive/...`
+paths in Connection & settings to match. Sign in on the new PC; do not copy
+another PC's OAuth credentials.
+
+For development, the existing commands still rebuild before launching:
+
 ```powershell
-cd "C:\Users\Rikin Parekh\AntiGravity\EEG-Sleep-Classification\gui"
+cd path\to\EEG-Sleep-Classification\gui
 npm install
 npm start
 ```
 
-`start.bat` also launches the app. Windows runs Electron; Ubuntu WSL runs the existing Colab CLI, normally `~/.venvs/colab-cli/bin/colab`. Use Connection & settings to discover or connect a runtime, mount Drive and verify the checkpoint/dataset paths. Package checks now include SciPy and scikit-learn.
+Windows runs Electron; Ubuntu WSL runs the Colab CLI. Use Connection & settings to discover or connect a runtime, mount Drive and verify the checkpoint/dataset paths. Package checks now include SciPy and scikit-learn.
 
 Offline Overview and Results default to the saved ensemble's reserved cohort. **Open SN009 results** opens the separate 3,773-epoch historical EDF cohort (SN009: 901 epochs). **Open previous version** opens the independently reproduced `HMC-N1N2-20261007` NPZ run: 3,109 stored test epochs, 55.45% raw accuracy and 59.34% refined accuracy. Its four-domain Sleep profile and reference comparisons remain available.
 
